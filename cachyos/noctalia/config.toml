@@ -1,2 +1,5 @@
 [shell]
 polkit_agent = true
+
+[audio]
+sound_theme = "freedesktop-loud"
