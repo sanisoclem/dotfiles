@@ -100,8 +100,9 @@ keybinds clear-defaults=true {
         bind "w" { SearchToggleOption "Wrap"; }
     }
     session {
-        bind "A" { SwitchSession { name "apps"; layout "apps"; }; SwitchToMode "locked"; }
-        bind "G" { SwitchSession { name "gitops"; layout "gitops"; }; SwitchToMode "locked"; }
+        bind "A" { SwitchSession { name "apps"; layout "apps"; }; SwitchToMode "normal"; }
+        bind "G" { SwitchSession { name "gitops"; layout "gitops"; }; SwitchToMode "normal"; }
+        bind "r" { SwitchToMode "renamesession"; SessionNameInput 0; }
         bind "a" {
             LaunchOrFocusPlugin "zellij:about" {
                 floating true
@@ -171,17 +172,11 @@ keybinds clear-defaults=true {
         bind "Alt Shift p" { ToggleGroupMarking; }
         bind "Ctrl q" { Quit; }
     }
-    shared_except "locked" "move" {
-        bind "Ctrl h" { SwitchToMode "move"; }
-    }
     shared_except "locked" "session" {
         bind "Ctrl o" { SwitchToMode "session"; }
     }
     shared_except "locked" "scroll" "search" "tmux" {
         bind "Ctrl b" { SwitchToMode "tmux"; }
-    }
-    shared_except "locked" "scroll" "search" {
-        bind "Ctrl s" { SwitchToMode "scroll"; }
     }
     shared_except "locked" "tab" {
         bind "Ctrl t" { SwitchToMode "tab"; }
@@ -195,7 +190,7 @@ keybinds clear-defaults=true {
     shared_except "normal" "locked" "entersearch" {
         bind "enter" { SwitchToMode "normal"; }
     }
-    shared_except "normal" "locked" "entersearch" "renametab" "renamepane" {
+    shared_except "normal" "locked" "entersearch" "renametab" "renamepane" "renamesession" {
         bind "esc" { SwitchToMode "normal"; }
     }
     shared_among "pane" "tmux" {
@@ -227,11 +222,14 @@ keybinds clear-defaults=true {
     renametab {
         bind "esc" { UndoRenameTab; SwitchToMode "tab"; }
     }
-    shared_among "renametab" "renamepane" {
+    shared_among "renametab" "renamepane" "renamesession" {
         bind "Ctrl c" { SwitchToMode "normal"; }
     }
     renamepane {
         bind "esc" { UndoRenamePane; SwitchToMode "pane"; }
+    }
+    renamesession {
+        bind "esc" { UndoRenameSession; SwitchToMode "session"; }
     }
     shared_among "session" "tmux" {
         bind "d" { Detach; }
@@ -344,7 +342,7 @@ theme "gruvbox-dark-hard"
 // Choose the base input mode of zellij.
 // Default: normal
 // 
-default_mode "locked"
+default_mode "normal"
  
 // Choose the path to the default shell that zellij will use for opening new panes
 // Default: $SHELL
