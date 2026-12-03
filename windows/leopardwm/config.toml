@@ -23,7 +23,7 @@ active_border_color = "56dbc5"
 active_border_width = 2
 
 [behavior]
-focus_follows_mouse = true
+focus_follows_mouse = false
 mouse_follows_focus = true
 check_for_updates = false
 # The default hides buttons for windows scrolled out of view and on other

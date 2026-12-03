@@ -262,10 +262,15 @@ keybinds clear-defaults=true {
 plugins {
     about location="zellij:about"
     compact-bar location="https://github.com/dj95/zjstatus/releases/download/v0.25.0/zjstatus.wasm" {
-        format_left "{mode}#[bg=#1d2021,fg=#b8bb26,bold] {session} {tabs}"
+        format_left "{mode}#[bg=#1d2021,fg=#b8bb26,bold] {session}@{command_host} {tabs}"
         format_center ""
         format_right ""
         format_space "#[bg=#1d2021]"
+
+        command_host_command "uname -n"
+        command_host_format "{stdout}"
+        command_host_interval "3600"
+        command_host_rendermode "static"
 
         mode_normal "#[bg=#b8bb26,fg=#1d2021,bold] {name} "
         mode_locked "#[bg=#504945,fg=#ebdbb2,bold] {name} "

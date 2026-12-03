@@ -1,15 +1,38 @@
 layout {
     cwd "/home/mel/codez"
-    default_tab_template {
-        children
+    tab name="gitops" hide_floating_panes=true {
+        pane command="nvim" cwd="gitops" {
+        }
+        pane size=1 borderless=true {
+            plugin location="compact-bar"
+        }
+        floating_panes {
+            pane {
+                height 34
+                width 80
+                x 40
+                y 17
+            }
+        }
+    }
+    tab name="clusters" hide_floating_panes=true {
+        pane command="nvim" cwd="clusters" {
+        }
         pane size=1 borderless=true {
             plugin location="compact-bar"
         }
     }
-    tab name="gitops" cwd="gitops" focus=true {
-        pane command="nvim"
+    tab name="scratch" focus=true hide_floating_panes=true {
+        pane focus=true
+        pane size=1 borderless=true {
+            plugin location="compact-bar"
+        }
     }
-    tab name="clusters" cwd="clusters" {
-        pane command="nvim"
+    new_tab_template {
+        pane cwd="/home/mel/codez"
+        pane size=1 borderless=true {
+            plugin location="compact-bar"
+        }
     }
 }
+

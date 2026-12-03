@@ -4,8 +4,8 @@ function zl --description 'Start or attach to the zellij session of a layout, li
             argparse --max-args 1 -- $argv; or return
             __zl_list
         case save
-            argparse --max-args 2 -- $argv; or return
-            __zl_save $argv[2]
+            argparse --max-args 3 -- $argv; or return
+            __zl_save $argv[2..3]
         case '*'
             argparse --min-args 1 --max-args 1 -- $argv; or return
             __zl_open $argv[1]
@@ -32,23 +32,19 @@ function __zl_list
     end
 end
 
-function __zl_save --argument-names session
+function __zl_save --argument-names name session
     test -n "$session"; or set session $ZELLIJ_SESSION_NAME
     if test -z "$session"
         echo 'zl save: name a session, or run it inside one' >&2
         return 1
     end
-    if not contains -- $session (__zl_running_sessions)
+    set -l running (__zl_running_sessions)
+    if not contains -- $session $running
         echo "zl save: no running zellij session named $session" >&2
         return 1
     end
-
-    set -l name $session
-    if not test -f ~/.config/zellij/layouts/$name.kdl
-        read -P "No layout named $session yet. Save it as [$session]: " name; or return
-        test -n "$name"; or set name $session
-        set name (string replace -r '\.kdl$' '' -- $name)
-    end
+    test -n "$name"; or set name $session
+    set name (string replace -r '\.kdl$' '' -- $name)
 
     set -l dump (zellij --session $session action dump-layout); or return
     if not set -q dump[1]
@@ -59,6 +55,10 @@ function __zl_save --argument-names session
     test -f $file; and cp $file $file.bak
     printf '%s\n' (__zl_tidy_dump $dump) >$file
     echo "Saved $session to $file"
+
+    if not contains -- $name $running
+        zellij --session $session action rename-session $name; and echo "Renamed session $session to $name"
+    end
 end
 
 function __zl_running_sessions
