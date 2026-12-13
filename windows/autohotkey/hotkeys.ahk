@@ -21,6 +21,7 @@ ZellijTerminal := Terminal ' wsl.exe --distribution archlinux --cd ~ --exec fish
 PowerToys := ScoopApps "\powertoys\current\PowerToys.exe"
 Lwm := ScoopApps "\leopardwm\current\lwm.exe"
 Caffeinated := false
+DisplayPort := 0x0F
 
 SessionMenu := Menu()
 SessionMenu.Add("Lock", (*) => LockScreen())
@@ -45,6 +46,7 @@ vkBC:: Run("ms-settings:")
 Backspace:: SessionMenu.Show()
 +e:: ConfirmLogOut()
 +p:: PowerOffMonitors()
+F1:: SwitchMonitorInput("U4025QW", DisplayPort)
 
 +t:: FocusFloatingOrTiling()
 +o:: OpenPomodoro()
@@ -115,6 +117,49 @@ ConfirmLogOut() {
 PowerOffMonitors() {
     static WM_SYSCOMMAND := 0x0112, SC_MONITORPOWER := 0xF170, POWER_OFF := 2
     SendMessage(WM_SYSCOMMAND, SC_MONITORPOWER, POWER_OFF, , "Program Manager")
+}
+
+SwitchMonitorInput(model, input) {
+    static VCP_INPUT_SOURCE := 0x60
+    switched := false
+    for monitor in PhysicalMonitors() {
+        if InStr(Capabilities(monitor), "model(" model ")")
+            switched := DllCall("dxva2\SetVCPFeature", "Ptr", monitor, "UChar", VCP_INPUT_SOURCE, "UInt", input) || switched
+        DllCall("dxva2\DestroyPhysicalMonitor", "Ptr", monitor)
+    }
+    if !switched
+        TrayTip("No " model " answered DDC/CI", "Monitor")
+}
+
+PhysicalMonitors() {
+    static PHYSICAL_MONITOR_SIZE := A_PtrSize + 256
+    monitors := []
+    for display in DisplayMonitors() {
+        count := 0
+        DllCall("dxva2\GetNumberOfPhysicalMonitorsFromHMONITOR", "Ptr", display, "UInt*", &count)
+        buf := Buffer(Max(count, 1) * PHYSICAL_MONITOR_SIZE)
+        if DllCall("dxva2\GetPhysicalMonitorsFromHMONITOR", "Ptr", display, "UInt", count, "Ptr", buf)
+            Loop count
+                monitors.Push(NumGet(buf, (A_Index - 1) * PHYSICAL_MONITOR_SIZE, "Ptr"))
+    }
+    return monitors
+}
+
+DisplayMonitors() {
+    displays := []
+    callback := CallbackCreate((display, *) => (displays.Push(display), true), , 4)
+    DllCall("EnumDisplayMonitors", "Ptr", 0, "Ptr", 0, "Ptr", callback, "Ptr", 0)
+    CallbackFree(callback)
+    return displays
+}
+
+Capabilities(monitor) {
+    length := 0
+    if !DllCall("dxva2\GetCapabilitiesStringLength", "Ptr", monitor, "UInt*", &length) || !length
+        return ""
+    buf := Buffer(length)
+    DllCall("dxva2\CapabilitiesRequestAndCapabilitiesReply", "Ptr", monitor, "Ptr", buf, "UInt", length)
+    return StrGet(buf, "CP0")
 }
 
 ; Stand-in until a pomodoro exists here: the Clock app's focus sessions.
