@@ -58,7 +58,7 @@ fi
 
 step "config links"
 mkdir -p "$CONFIG"
-for name in fish nvim lazygit zellij; do
+for name in fish nvim lazygit zellij scripts; do
   link "$DOTFILES/windows/$name" "$CONFIG/$name" replace
 done
 
@@ -82,6 +82,26 @@ else
     git config --file "$HOME/.gitconfig" commit.gpgsign false
     info "wrote $HOME/.gitconfig: the repo's, as $email, unsigned"
   fi
+fi
+
+step "ntfy toasts"
+NTFY_STATE="$HOME/.local/state/ntfy-toast"
+if [[ -f "$NTFY_STATE/url" ]]; then
+  info "already set at $NTFY_STATE/url"
+else
+  read -rp "  ntfy topic URL to show as Windows notifications (blank to skip): " url
+  if [[ -n "$url" ]]; then
+    mkdir -p "$NTFY_STATE"
+    printf '%s' "$url" >"$NTFY_STATE/url"
+    info "wrote $NTFY_STATE/url"
+  else
+    warn "skipped — ntfy-toast will not run until this exists"
+  fi
+fi
+if systemctl --user enable --now "$DOTFILES/windows/systemd/user/ntfy-toast.service"; then
+  info "ntfy-toast.service enabled"
+else
+  warn "couldn't enable ntfy-toast.service — systemd comes on after wsl/provision and a restart"
 fi
 
 # carapace

@@ -149,3 +149,8 @@ printf '%%wheel ALL=(ALL:ALL) ALL\n' >/etc/sudoers.d/wheel
 chmod 440 /etc/sudoers.d/wheel
 visudo --check --quiet
 info "in wheel, sudo works, login shell is fish"
+
+step "linger"
+mkdir -p /var/lib/systemd/linger
+touch "/var/lib/systemd/linger/$user"
+info "$user's services start with the distro, not with the first shell"

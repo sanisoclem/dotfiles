@@ -1,11 +1,11 @@
 id           = "mel/pomodoro"
 name         = "Pomodoro Timer"
-version      = "1.4.0"
+version      = "1.5.0"
 plugin_api   = 30
 author       = "mel"
 license = "MIT"
 icon = "brain"
-description = "Simple pomodoro timer. Fork of thepunkoff/pomodoro: alarm always audible, panel pops open when a stage ends, runs itself during weekday work hours."
+description = "Simple pomodoro timer. Fork of thepunkoff/pomodoro: alarm always audible, panel pops open when a stage ends, runs itself during weekday work hours, forwards stage ends to ntfy."
 tags = ["bar", "panel", "service", "productivity", "time"]
 dependencies = ["ffplay"]
 
@@ -87,6 +87,13 @@ type    = "bool"
 label_key = "settings.notify-on-expiry.label"
 description_key = "settings.notify-on-expiry.description"
 default = true
+
+[[setting]]
+key     = "ntfy-url"
+type    = "string"
+label_key = "settings.ntfy-url.label"
+description_key = "settings.ntfy-url.description"
+default = ""
 
 [[setting]]
 key     = "follow-work-hours"

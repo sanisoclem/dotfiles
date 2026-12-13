@@ -43,6 +43,10 @@
       "description": "Also send a desktop notification when a work session or break finishes.",
       "label": "Notify When Timer Ends"
     },
+    "ntfy-url": {
+      "description": "Also publish each timer-end message to this ntfy topic, e.g. https://ntfy.sh/your-topic, to get it on other devices. Leave empty to turn off.",
+      "label": "ntfy Topic URL"
+    },
     "open-panel-on-expiry": {
       "description": "Pop the timer panel open when a work session or break finishes, so the end of a stage is visible even if notifications are muted.",
       "label": "Show Panel When Timer Ends"

@@ -1,0 +1,11 @@
+[Unit]
+Description=Show ntfy messages as Windows notifications
+ConditionPathExists=%h/.local/state/ntfy-toast/url
+
+[Service]
+ExecStart=%h/.config/scripts/ntfy-toast
+Restart=always
+RestartSec=10
+
+[Install]
+WantedBy=default.target

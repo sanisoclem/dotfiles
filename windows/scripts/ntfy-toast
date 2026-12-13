@@ -1,0 +1,18 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+url=$(<"$HOME/.local/state/ntfy-toast/url")
+powershell=/mnt/c/Windows/System32/WindowsPowerShell/v1.0/powershell.exe
+toast_script=$(iconv -f UTF-8 -t UTF-16LE "$(dirname "${BASH_SOURCE[0]}")/ntfy-toast.ps1" | base64 -w0)
+
+show_toast() {
+    NTFY_MESSAGE=$1 WSLENV=NTFY_MESSAGE "$powershell" -NoProfile -NonInteractive -EncodedCommand "$toast_script" </dev/null >/dev/null
+}
+
+messages() {
+    curl -sSfN "$url/json" | jq --unbuffered -c 'select(.event == "message")'
+}
+
+messages | while read -r message; do
+    show_toast "$message"
+done

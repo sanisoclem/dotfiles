@@ -11,6 +11,7 @@ local config = (function()
         bypassNoctaliaSoundGlobals = noctalia.getConfig("bypass-noctalia-sound-globals") ~= false,
         openPanelOnExpiry = noctalia.getConfig("open-panel-on-expiry") ~= false,
         notifyOnExpiry = noctalia.getConfig("notify-on-expiry") ~= false,
+        ntfyUrl = noctalia.getConfig("ntfy-url") or "",
         followWorkHours = noctalia.getConfig("follow-work-hours") ~= false,
         workHoursStart = noctalia.getConfig("work-hours-start") or 9,
         workHoursEnd = noctalia.getConfig("work-hours-end") or 17,
@@ -26,6 +27,7 @@ end
 noctalia.state.set("mel-pomodoro.sessionData", sessionData)
 
 local PANEL_ID = "mel/pomodoro:panel"
+local NOTIFICATION_TITLE = "Pomodoro Timer"
 -- How long to wait after telling the panel to close before reopening it. The
 -- close is asynchronous and does not report completion; at 300ms the reopen
 -- still raced it and the panel ended up shut, 800ms is reliable.
@@ -199,6 +201,14 @@ local function popPanel()
     pendingPanelOpenAt = noctalia.nowMs() + PANEL_REOPEN_DELAY_MS
 end
 
+local function publishToNtfy(body)
+    noctalia.runAsync({ "curl", "-sSf", "-H", "Title: " .. NOTIFICATION_TITLE, "-d", body, config.ntfyUrl }, function(result)
+        if result.exitCode ~= 0 then
+            noctalia.log("ntfy publish failed: " .. result.stderr)
+        end
+    end)
+end
+
 local function notifyStageFinished(state, sessionData)
     local sessionNumber = state.sessionPtr.session
     local stageNumber = state.sessionPtr.stage
@@ -223,7 +233,11 @@ local function notifyStageFinished(state, sessionData)
     end
 
     if config.notifyOnExpiry then
-        noctalia.notify("Pomodoro Timer", body)
+        noctalia.notify(NOTIFICATION_TITLE, body)
+    end
+
+    if config.ntfyUrl ~= "" then
+        publishToNtfy(body)
     end
 end
 

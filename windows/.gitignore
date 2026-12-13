@@ -17,6 +17,8 @@ fish/fish_variables
 !scripts/**
 !scripts-manual
 !scripts-manual/**
+!systemd
+!systemd/**
 !wezterm
 !wezterm/**
 !windows-terminal
