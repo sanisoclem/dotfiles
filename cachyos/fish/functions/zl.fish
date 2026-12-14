@@ -53,7 +53,7 @@ function __zl_save --argument-names name session
     end
     set -l file ~/.config/zellij/layouts/$name.kdl
     test -f $file; and cp $file $file.bak
-    printf '%s\n' (__zl_tidy_dump $dump) >$file
+    printf '%s\n' (__zl_add_swap_layouts (__zl_tidy_dump $dump)) >$file
     echo "Saved $session to $file"
 
     if not contains -- $name $running
@@ -81,6 +81,17 @@ function __zl_tidy_dump --description 'Start the dumped commands at once, and po
         end
         printf '%s\n' $line
     end
+end
+
+function __zl_add_swap_layouts --description 'Give a dumped layout the compact swap layouts when its session had none'
+    if string match -qr '^\s*swap_(tiled|floating)_layout ' -- $argv
+        printf '%s\n' $argv
+        return
+    end
+    set -l layout_end (contains --index -- '}' $argv)
+    printf '%s\n' $argv[1..(math $layout_end - 1)]
+    zellij setup --dump-swap-layout compact | string replace -r '^(?=.)' '    '
+    printf '%s\n' $argv[$layout_end..-1]
 end
 
 function __zl_plugin_alias --argument-names location --description 'Print the one alias the zellij config gives a downloaded plugin'

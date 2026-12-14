@@ -16,7 +16,8 @@ ensure_session() {
     if listed "$name" "$(exited_session_names)"; then
         zellij delete-session "$name"
     fi
-    zellij attach --create-background "$name" options --default-layout "$layout"
+    TERM=xterm-256color COLORTERM=truecolor \
+        zellij attach --create-background "$name" options --default-layout "$layout"
 }
 
 live_session_names() {
